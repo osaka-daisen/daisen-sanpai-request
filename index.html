@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#1f6f5c">
+<title>産廃 契約書作成依頼ツール｜大泉衛生</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --sub:#5b6470; --line:#d9dee5; --line2:#eef1f5;
+    --bg:#f4f6f9; --card:#ffffff; --accent:#1f6f5c; --accent-d:#155445;
+    --warn:#b4451f; --chip:#eef4f2;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;
+    font-size:14px; line-height:1.6; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:18px 20px 60px}
+  @media (max-width:960px){ .wrap{padding:12px 12px 80px} }
+
+  header.app{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:14px 18px; background:var(--card); border:1px solid var(--line);
+    border-radius:12px; margin-bottom:16px;
+  }
+  header.app .logo{
+    width:42px; height:42px; border-radius:10px; background:var(--accent);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:19px; flex:none;
+  }
+  header.app h1{font-size:17px; margin:0; letter-spacing:.02em}
+  header.app .sub{font-size:12px; color:var(--sub); margin-top:2px}
+  header.app .spacer{flex:1}
+  .layout{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media (max-width:960px){ .layout{grid-template-columns:1fr} }
+
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .panel > .phead{
+    display:flex; align-items:center; gap:8px;
+    padding:11px 16px; border-bottom:1px solid var(--line2);
+    font-weight:700; font-size:13px; color:var(--sub); background:#fbfcfd;
+  }
+  .panel .pbody{padding:14px 16px}
+
+  fieldset{border:none; margin:0 0 14px; padding:0}
+  fieldset legend{
+    font-size:12px; font-weight:700; color:var(--accent-d);
+    padding:3px 10px; background:var(--chip); border-radius:999px; margin-bottom:10px;
+  }
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 12px}
+  .grid .full{grid-column:1 / -1}
+  @media (max-width:520px){ .grid{grid-template-columns:1fr} }
+  label.field{display:block}
+  label.field .lab{display:block; font-size:12px; color:var(--sub); margin-bottom:4px; font-weight:600}
+  label.field .req{color:var(--warn); font-weight:700; margin-left:3px}
+  input,select,textarea{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px;
+    font:inherit; color:var(--ink); background:#fff;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid #bfe0d6; border-color:var(--accent)}
+
+  .checks{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px}
+  .checks label{
+    display:flex; align-items:center; gap:7px; padding:8px 10px; font-size:13px;
+    border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer;
+  }
+  .checks label:has(input:checked){background:var(--chip); border-color:var(--accent); font-weight:700; color:var(--accent-d)}
+  .checks input{width:auto; margin:0; flex:none; accent-color:var(--accent)}
+  .inline-check{display:flex; align-items:center; gap:7px; font-size:13px; margin-top:6px}
+  .inline-check input{width:auto; margin:0; accent-color:var(--accent)}
+  .mini-btns{display:flex; gap:6px; margin-top:8px}
+  .mini-btns button{padding:5px 10px; font-size:12px}
+  .range{display:flex; gap:6px; align-items:center}
+  .range span{flex:none; color:var(--sub)}
+
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+  button{
+    font:inherit; cursor:pointer; border:1px solid var(--line);
+    background:#fff; color:var(--ink); padding:10px 14px; border-radius:8px; font-weight:600;
+  }
+  button:hover{background:#f4f6f9}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  button.primary:hover{background:var(--accent-d)}
+  button.ghost{background:transparent}
+  button.danger{color:var(--warn); border-color:#e7c3b6}
+  button.danger:hover{background:#fbf0eb}
+
+  .hist-tools{display:flex; gap:8px; margin-bottom:10px}
+  .hist-tools input{flex:1}
+  .hist-list{max-height:70vh; overflow:auto; display:flex; flex-direction:column; gap:8px}
+  .hist-item{border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff}
+  .hist-item .t{font-weight:700; font-size:13px}
+  .hist-item .m{font-size:12px; color:var(--sub); margin-top:2px}
+  .hist-item .mini{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
+  .hist-item .mini button{padding:5px 9px; font-size:12px}
+  .empty{color:var(--sub); text-align:center; padding:26px 10px; font-size:13px}
+
+  /* ===== 清書（さつき宛 書面）===== */
+  #printArea{position:absolute; left:-99999px; top:0}
+  .doc{width:186mm; margin:0 auto; background:#fff; color:#111; font-size:11pt; line-height:1.5}
+  .doc .page{padding:0}
+  .doc h2{
+    font-size:18pt; font-weight:700; text-align:center; margin:0 0 7mm; letter-spacing:.08em;
+  }
+  .doc .to{font-size:11pt; line-height:1.9; margin-bottom:9mm}
+  .doc table{width:100%; border-collapse:collapse}
+  .doc th{
+    width:44mm; text-align:left; font-weight:700; font-size:11pt;
+    padding:2.5mm 0 1.5mm; vertical-align:bottom; white-space:nowrap;
+  }
+  .doc td{
+    padding:2.5mm 0 1.5mm 4mm; vertical-align:bottom; font-size:11pt;
+    border-bottom:1px dashed #555;
+  }
+  .doc td.kind{font-size:10pt; letter-spacing:.02em}
+  .doc .note{margin-top:7mm; font-size:9pt; color:#666}
+
+  .hint{font-size:12px; color:var(--sub); margin-top:8px}
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#1a1a1a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px;
+    opacity:0; pointer-events:none; transition:.25s; z-index:99; max-width:90vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  @media print{
+    .wrap, .toast{display:none !important}
+    body{background:#fff}
+    #printArea{position:static; left:0}
+    .doc{width:186mm; margin:0}
+    @page{size:A4; margin:15mm}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="logo">産</div>
+    <div>
+      <h1>産廃 契約書作成依頼ツール</h1>
+      <div class="sub">産業廃棄物処理契約書の作成依頼書を作成／大泉衛生株式会社</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="ghost" id="btnNew">＋ 新規入力</button>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="phead">📝 入力フォーム</div>
+      <div class="pbody">
+        <form id="form" autocomplete="off">
+          <input type="hidden" id="editId">
+
+          <fieldset>
+            <legend>① 排出事業者（契約先）</legend>
+            <div class="grid">
+              <label class="field full">
+                <span class="lab">排出事業者名<span class="req">*</span></span>
+                <input type="text" id="jigyoushaName" placeholder="例）オネスト資産管理株式会社">
+              </label>
+              <label class="field full">
+                <span class="lab">排出事業者住所</span>
+                <input type="text" id="jigyoushaAddr" placeholder="例）大阪府大阪市東淀川区淡路4-4-7">
+              </label>
+              <label class="field full">
+                <span class="lab">排出事業者電話番号</span>
+                <input type="text" id="jigyoushaTel" placeholder="例）080-8500-7083">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>② 排出事業場（現場）</legend>
+            <label class="inline-check" style="margin-bottom:10px">
+              <input type="checkbox" id="jigyoujouSame">排出事業者と同じ（①をそのまま使う）
+            </label>
+            <div class="grid">
+              <label class="field full">
+                <span class="lab">排出事業場名<span class="req">*</span></span>
+                <input type="text" id="jigyoujouName" placeholder="例）淡路壱番館">
+              </label>
+              <label class="field full">
+                <span class="lab">排出事業場住所</span>
+                <input type="text" id="jigyoujouAddr">
+              </label>
+              <label class="field full">
+                <span class="lab">排出事業場電話番号</span>
+                <input type="text" id="jigyoujouTel">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>③ 契約種類<span class="req">*</span></legend>
+            <div class="checks" id="kindBox">
+              <label><input type="checkbox" name="kind" value="廃プラスチック" checked>廃プラスチック</label>
+              <label><input type="checkbox" name="kind" value="金属くず" checked>金属くず</label>
+              <label><input type="checkbox" name="kind" value="ガラスくず" checked>ガラスくず</label>
+              <label><input type="checkbox" name="kind" value="木くず" checked>木くず</label>
+              <label><input type="checkbox" name="kind" value="繊維くず" checked>繊維くず</label>
+            </div>
+            <div class="mini-btns">
+              <button type="button" id="btnKindAll">全て選択</button>
+              <button type="button" id="btnKindNone">全て解除</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>④ 数量・単価</legend>
+            <div class="grid">
+              <label class="field full">
+                <span class="lab">契約書数量（収運用）</span>
+                <input type="text" id="suuryouShuun" placeholder="例）月20kg　年間240kg">
+              </label>
+              <label class="field full">
+                <span class="lab">契約単価（収運用）</span>
+                <input type="text" id="tankaShuun" placeholder="例）月800円　年間9,600円">
+              </label>
+              <label class="field full">
+                <span class="lab">契約数量（処分用）</span>
+                <input type="text" id="suuryouShobun" placeholder="例）月20kg　年間240kg">
+              </label>
+              <label class="field full">
+                <span class="lab">契約単価（処分用）</span>
+                <input type="text" id="tankaShobun" placeholder="例）月800円　年間9,600円">
+              </label>
+            </div>
+            <div class="mini-btns">
+              <button type="button" id="btnCopyShuun">収運用の内容を処分用にコピー</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>⑤ 契約期間・締結日</legend>
+            <div class="grid">
+              <label class="field full">
+                <span class="lab">契約期間<span class="req">*</span></span>
+                <div class="range">
+                  <input type="date" id="kikanStart">
+                  <span>〜</span>
+                  <input type="date" id="kikanEnd">
+                </div>
+                <span class="hint" id="kikanPrev"></span>
+              </label>
+              <label class="field">
+                <span class="lab">契約締結日</span>
+                <input type="date" id="teiketsubi">
+              </label>
+              <label class="field">
+                <span class="lab">マニフェスト枚数</span>
+                <input type="number" id="manifest" inputmode="numeric" min="0" placeholder="例）1">
+              </label>
+            </div>
+            <div class="mini-btns">
+              <button type="button" id="btnKikan1y">開始日から1年（前日まで）で埋める</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>⑥ 先方の担当者</legend>
+            <div class="grid">
+              <label class="field">
+                <span class="lab">交付担当者</span>
+                <input type="text" id="kouhuTantou" placeholder="例）鄭　朝仁">
+              </label>
+              <label class="field">
+                <span class="lab">代表取締役</span>
+                <input type="text" id="daihyou" placeholder="例）鄭　朝仁">
+              </label>
+            </div>
+            <div class="mini-btns">
+              <button type="button" id="btnCopyTantou">交付担当者を代表取締役にコピー</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>社内メモ（書面には出ません）</legend>
+            <label class="field full">
+              <input type="text" id="memo" placeholder="例）担当：木村／8/10までに依頼">
+            </label>
+          </fieldset>
+
+          <div class="actions">
+            <button type="button" class="primary" id="btnSave">💾 保存（履歴へ）</button>
+            <button type="button" id="btnPreview">👁 プレビュー</button>
+            <button type="button" id="btnPrint">🖨 印刷 / PDF</button>
+            <button type="button" class="ghost" id="btnClear">クリア</button>
+          </div>
+          <div class="hint">🖨 印刷時のおすすめ設定：<strong>用紙 A4／「ヘッダーとフッター」のチェックを外す</strong>。A4一枚に収まります。</div>
+          <div class="hint">＊ の項目は入力必須です。保存すると右の履歴に追加され、いつでも再表示・複製・再印刷できます（この端末のブラウザ内に保存）。</div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="phead">🗂 保存済み依頼書（履歴）</div>
+      <div class="pbody">
+        <div class="hist-tools">
+          <input type="text" id="search" placeholder="事業者名・事業場名などで検索">
+          <button id="btnExport" title="全履歴をJSONでバックアップ">⬇ 書出</button>
+          <button id="btnImport" title="バックアップJSONを取込">⬆ 取込</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none">
+        </div>
+        <div class="hist-list" id="histList"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LS_KEY = "daisen_sanpai_request_v1";
+const $ = id => document.getElementById(id);
+
+const TEXT_FIELDS = [
+  "jigyoushaName","jigyoushaAddr","jigyoushaTel",
+  "jigyoujouName","jigyoujouAddr","jigyoujouTel",
+  "suuryouShuun","tankaShuun","suuryouShobun","tankaShobun",
+  "kikanStart","kikanEnd","teiketsubi","manifest",
+  "kouhuTantou","daihyou","memo"
+];
+const CHECK_FIELDS = ["jigyoujouSame"];
+const KINDS = ["廃プラスチック","金属くず","ガラスくず","木くず","繊維くず"];
+
+/* ---------- storage ---------- */
+function load(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }catch(e){ return []; } }
+function saveAll(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+
+/* ---------- helpers ---------- */
+function todayStr(){ const d=new Date(); const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function esc(s){ return (s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* 令和（2019=令和元年）。契約期間はさつきへ送っている既存書面に合わせて令和表記 */
+function reiwa(y){ const n=Number(y)-2018; return n<=0?null:(n===1?"元":String(n)); }
+function fmtReiwa(iso){
+  if(!iso) return "";
+  const [y,m,d]=iso.split("-").map(Number);
+  const r=reiwa(y);
+  return r ? `令和${r}年${m}月${d}日` : `${y}年${m}月${d}日`;
+}
+/* 契約締結日は既存書面に合わせて西暦 */
+function fmtSeireki(iso){
+  if(!iso) return "";
+  const [y,m,d]=iso.split("-").map(Number);
+  return `${y}年${m}月${d}日`;
+}
+function kikanText(o){
+  if(!o.kikanStart && !o.kikanEnd) return "";
+  return `${fmtReiwa(o.kikanStart)}〜${fmtReiwa(o.kikanEnd)}`;
+}
+function manifestText(v){
+  if(v===""||v==null) return "";
+  return /^\d+$/.test(String(v).trim()) ? String(v).trim()+"枚" : String(v);
+}
+function getKinds(){ return [...document.querySelectorAll('input[name="kind"]:checked')].map(e=>e.value); }
+function setKinds(arr){
+  const a = arr || KINDS;
+  document.querySelectorAll('input[name="kind"]').forEach(e=> e.checked = a.includes(e.value));
+}
+/* 5種を ☑/□ で並べる（さつき書面の体裁） */
+function kindLine(o){
+  const on = o.kind || [];
+  return KINDS.map(k => (on.includes(k) ? "☑" : "□") + k).join("　");
+}
+
+/* ---------- form <-> object ---------- */
+function readForm(){
+  const o={};
+  TEXT_FIELDS.forEach(f=> o[f]=$(f).value.trim());
+  CHECK_FIELDS.forEach(f=> o[f]=$(f).checked);
+  o.kind=getKinds();
+  o.__id=$("editId").value||"";
+  return o;
+}
+function writeForm(o){
+  TEXT_FIELDS.forEach(f=> $(f).value = o[f]!=null?o[f]:"");
+  CHECK_FIELDS.forEach(f=> $(f).checked = !!o[f]);
+  setKinds(o.kind);
+  $("editId").value = o.__id || "";
+  syncSame();
+}
+function clearForm(){
+  TEXT_FIELDS.forEach(f=> $(f).value="");
+  CHECK_FIELDS.forEach(f=> $(f).checked=false);
+  setKinds(KINDS);
+  $("editId").value="";
+  $("teiketsubi").value = todayStr();
+  syncSame();
+}
+
+/* 事業場＝事業者と同じ */
+function syncSame(){
+  const same = $("jigyoujouSame").checked;
+  ["jigyoujouName","jigyoujouAddr","jigyoujouTel"].forEach((f,i)=>{
+    const srcId = ["jigyoushaName","jigyoushaAddr","jigyoushaTel"][i];
+    $(f).disabled = same;
+    $(f).style.background = same ? "#f4f6f8" : "#fff";
+    if(same) $(f).value = $(srcId).value;
+  });
+  updateKikanPrev();
+}
+function updateKikanPrev(){
+  const t = kikanText(readFormLight());
+  $("kikanPrev").textContent = t ? "書面には「" + t + "」と出ます" : "";
+}
+function readFormLight(){ return {kikanStart:$("kikanStart").value, kikanEnd:$("kikanEnd").value}; }
+
+/* ---------- 清書 ---------- */
+function buildDoc(o){
+  const rows = [
+    ["排出事業者名",        esc(o.jigyoushaName)],
+    ["排出事業者住所",      esc(o.jigyoushaAddr)],
+    ["排出事業者電話番号",  esc(o.jigyoushaTel)],
+    ["排出事業場名",        esc(o.jigyoujouName)],
+    ["排出事業場住所",      esc(o.jigyoujouAddr)],
+    ["排出事業場電話番号",  esc(o.jigyoujouTel)],
+    ["契約種類",            esc(kindLine(o)), "kind"],
+    ["契約書数量（収運用）", esc(o.suuryouShuun)],
+    ["契約単価（収運用）",   esc(o.tankaShuun)],
+    ["契約数量（処分用）",   esc(o.suuryouShobun)],
+    ["契約単価（処分用）",   esc(o.tankaShobun)],
+    ["契約期間",            esc(kikanText(o))],
+    ["契約締結日",          esc(fmtSeireki(o.teiketsubi))],
+    ["マニフェスト枚数",     esc(manifestText(o.manifest))],
+    ["交付担当者",          esc(o.kouhuTantou)],
+    ["代表取締役",          esc(o.daihyou)]
+  ];
+  return `<div class="doc"><div class="page">
+    <h2>契約書作成依頼書</h2>
+    <div class="to">
+      株式会社さつき　御中<br>
+      営業部　原　拓史様<br>
+      TEL:06-4394-0057　FAX：06-4394-0058
+    </div>
+    <table>
+      ${rows.map(r=>`<tr><th>${r[0]}</th><td class="${r[2]||""}">${r[1]||"&nbsp;"}</td></tr>`).join("")}
+    </table>
+    <div class="note">※ 産業廃棄物処理契約書の作成をご依頼いたします。</div>
+  </div></div>`;
+}
+
+/* A4一枚に収める（項目が長くなっても溢れさせない） */
+const FIT_LIMIT_PX = 255 * (96 / 25.4);
+function fitPages(root){
+  (root || $("printArea")).querySelectorAll(".page").forEach(p=>{
+    p.style.zoom = "";
+    const h = p.getBoundingClientRect().height;
+    if(h > FIT_LIMIT_PX) p.style.zoom = Math.max(0.6, FIT_LIMIT_PX / h).toFixed(3);
+  });
+}
+function renderPrint(o){ $("printArea").innerHTML = buildDoc(o); fitPages(); }
+
+function openPreview(o){
+  const css = document.querySelector("style").textContent;
+  const w = window.open("","_blank");
+  if(!w){ toast("ポップアップがブロックされました"); return; }
+  w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>契約書作成依頼書</title><style>${css}
+    body{background:#eef1f5; padding:16px}
+    #printArea{position:static; left:0}
+    .doc{background:transparent; width:186mm; max-width:none}
+    .doc .page{background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:15mm}
+    .bar{position:sticky; top:0; text-align:center; margin-bottom:14px}
+    @media print{ .bar{display:none} body{background:#fff; padding:0} .doc .page{box-shadow:none; padding:0} }
+    </style></head>
+    <body><div class="bar"><button onclick="window.print()">🖨 印刷 / PDF保存</button></div>${buildDoc(o)}
+    </body></html>`);
+  w.document.close();
+}
+
+/* ---------- 保存・履歴 ---------- */
+function validate(o){
+  const miss=[];
+  if(!o.jigyoushaName) miss.push("排出事業者名");
+  if(!o.jigyoujouName) miss.push("排出事業場名");
+  if(!o.kind.length)   miss.push("契約種類");
+  if(!o.kikanStart || !o.kikanEnd) miss.push("契約期間");
+  return miss;
+}
+function doSave(o){
+  const miss=validate(o);
+  if(miss.length){ toast("未入力：" + miss.join("・")); return null; }
+  const list=load();
+  if(o.__id){
+    const i=list.findIndex(x=>x.__id===o.__id);
+    if(i>=0) list[i]=o; else list.unshift(o);
+  }else{
+    o.__id="s"+Date.now()+Math.floor(Math.random()*1000);
+    o.__created=todayStr();
+    list.unshift(o);
+  }
+  saveAll(list); renderHist(); $("editId").value=o.__id;
+  toast("履歴に保存しました");
+  return o;
+}
+function renderHist(){
+  const q=$("search").value.trim();
+  const list=load().filter(o=> !q || JSON.stringify(o).includes(q));
+  const box=$("histList");
+  if(!list.length){ box.innerHTML=`<div class="empty">保存された依頼書はありません</div>`; return; }
+  box.innerHTML=list.map(o=>`
+    <div class="hist-item">
+      <div class="t">${esc(o.jigyoushaName||"（事業者名未入力）")}</div>
+      <div class="m">現場：${esc(o.jigyoujouName||"—")}　／　${esc(kikanText(o))||"期間未設定"}</div>
+      ${o.memo?`<div class="m">📝 ${esc(o.memo)}</div>`:""}
+      <div class="mini">
+        <button data-act="edit" data-id="${o.__id}">編集</button>
+        <button data-act="print" data-id="${o.__id}">印刷</button>
+        <button data-act="preview" data-id="${o.__id}">表示</button>
+        <button data-act="copy" data-id="${o.__id}">複製</button>
+        <button class="danger" data-act="del" data-id="${o.__id}">削除</button>
+      </div>
+    </div>`).join("");
+}
+
+/* ---------- イベント ---------- */
+$("jigyoujouSame").addEventListener("change", syncSame);
+["jigyoushaName","jigyoushaAddr","jigyoushaTel"].forEach(id=>
+  $(id).addEventListener("input", ()=>{ if($("jigyoujouSame").checked) syncSame(); }));
+$("kikanStart").addEventListener("change", updateKikanPrev);
+$("kikanEnd").addEventListener("change", updateKikanPrev);
+
+$("btnKindAll").addEventListener("click", ()=> setKinds(KINDS));
+$("btnKindNone").addEventListener("click", ()=> setKinds([]));
+$("btnCopyShuun").addEventListener("click", ()=>{
+  $("suuryouShobun").value = $("suuryouShuun").value;
+  $("tankaShobun").value   = $("tankaShuun").value;
+  toast("処分用にコピーしました");
+});
+$("btnCopyTantou").addEventListener("click", ()=>{
+  $("daihyou").value = $("kouhuTantou").value; toast("代表取締役にコピーしました");
+});
+$("btnKikan1y").addEventListener("click", ()=>{
+  const s=$("kikanStart").value;
+  if(!s){ toast("先に開始日を入れてください"); return; }
+  const d=new Date(s+"T00:00:00");
+  d.setFullYear(d.getFullYear()+1); d.setDate(d.getDate()-1);
+  const p=n=>String(n).padStart(2,"0");
+  $("kikanEnd").value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  updateKikanPrev();
+});
+
+$("btnSave").addEventListener("click", ()=> doSave(readForm()));
+$("btnPreview").addEventListener("click", ()=> openPreview(readForm()));
+$("btnPrint").addEventListener("click", ()=>{ renderPrint(readForm()); window.print(); });
+$("btnClear").addEventListener("click", ()=>{ if(confirm("入力内容をクリアしますか？")) clearForm(); });
+$("btnNew").addEventListener("click", ()=>{ clearForm(); window.scrollTo({top:0,behavior:"smooth"}); });
+
+$("search").addEventListener("input", renderHist);
+$("histList").addEventListener("click", e=>{
+  const b=e.target.closest("button[data-act]"); if(!b) return;
+  const act=b.dataset.act, id=b.dataset.id;
+  const list=load(); const o=list.find(x=>x.__id===id); if(!o) return;
+  if(act==="edit"){ writeForm(o); window.scrollTo({top:0,behavior:"smooth"}); }
+  if(act==="print"){ renderPrint(o); window.print(); }
+  if(act==="preview"){ openPreview(o); }
+  if(act==="copy"){ const c=JSON.parse(JSON.stringify(o)); delete c.__id; delete c.__created; writeForm(c); toast("複製しました（保存で新規登録）"); window.scrollTo({top:0,behavior:"smooth"}); }
+  if(act==="del"){ if(confirm("この依頼書を削除しますか？")){ saveAll(list.filter(x=>x.__id!==id)); renderHist(); toast("削除しました"); } }
+});
+
+$("btnExport").addEventListener("click", ()=>{
+  const blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`産廃契約書作成依頼_バックアップ_${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$("btnImport").addEventListener("click", ()=> $("importFile").click());
+$("importFile").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const inc=JSON.parse(r.result);
+      if(!Array.isArray(inc)) throw new Error("形式が違います");
+      const cur=load(); const ids=new Set(cur.map(x=>x.__id));
+      inc.forEach(x=>{ if(!ids.has(x.__id)) cur.push(x); });
+      saveAll(cur); renderHist(); toast(`取込しました（${inc.length}件）`);
+    }catch(err){ toast("取込に失敗：" + err.message); }
+    e.target.value="";
+  };
+  r.readAsText(f);
+});
+
+/* ---------- 起動 ---------- */
+(function init(){ clearForm(); renderHist(); })();
+</script>
+</body>
+</html>
