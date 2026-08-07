@@ -336,15 +336,7 @@ function todayStr(){ const d=new Date(); const p=n=>String(n).padStart(2,"0"); r
 function esc(s){ return (s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2200); }
 
-/* 令和（2019=令和元年）。契約期間はさつきへ送っている既存書面に合わせて令和表記 */
-function reiwa(y){ const n=Number(y)-2018; return n<=0?null:(n===1?"元":String(n)); }
-function fmtReiwa(iso){
-  if(!iso) return "";
-  const [y,m,d]=iso.split("-").map(Number);
-  const r=reiwa(y);
-  return r ? `令和${r}年${m}月${d}日` : `${y}年${m}月${d}日`;
-}
-/* 契約締結日は既存書面に合わせて西暦 */
+/* 日付は契約期間・締結日とも西暦で統一 */
 function fmtSeireki(iso){
   if(!iso) return "";
   const [y,m,d]=iso.split("-").map(Number);
@@ -352,7 +344,7 @@ function fmtSeireki(iso){
 }
 function kikanText(o){
   if(!o.kikanStart && !o.kikanEnd) return "";
-  return `${fmtReiwa(o.kikanStart)}〜${fmtReiwa(o.kikanEnd)}`;
+  return `${fmtSeireki(o.kikanStart)}〜${fmtSeireki(o.kikanEnd)}`;
 }
 function manifestText(v){
   if(v===""||v==null) return "";
