@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#1f6f5c">
 <title>産廃 契約書作成依頼ツール｜大泉衛生</title>
+<script src="https://osaka-daisen.github.io/daisen-tools/doclog.js" data-tool="産廃 契約書作成依頼"></script>
 <style>
   :root{
     --ink:#1a1a1a; --sub:#5b6470; --line:#d9dee5; --line2:#eef1f5;
@@ -541,7 +542,14 @@ $("btnKikan1y").addEventListener("click", ()=>{
 
 $("btnSave").addEventListener("click", ()=> doSave(readForm()));
 $("btnPreview").addEventListener("click", ()=> openPreview(readForm()));
-$("btnPrint").addEventListener("click", ()=>{ renderPrint(readForm()); window.print(); });
+$("btnPrint").addEventListener("click", ()=>{ const o=readForm(); renderPrint(o); doPrintWithLog(o); });
+/** PDFの名前を「産廃契約書作成依頼_排出事業者名_日付」にし、共有の作成履歴にも残す */
+function doPrintWithLog(o){
+  const client = (o && (o.jigyoushaName || o.jigyoujouName)) || "";
+  if(!window.DocLog){ window.print(); return; }
+  DocLog.printAs(DocLog.fileName("産廃契約書作成依頼", client, ""),
+                 { type:"産廃契約書作成依頼", client: client });
+}
 $("btnClear").addEventListener("click", ()=>{ if(confirm("入力内容をクリアしますか？")) clearForm(); });
 $("btnNew").addEventListener("click", ()=>{ clearForm(); window.scrollTo({top:0,behavior:"smooth"}); });
 
@@ -551,7 +559,7 @@ $("histList").addEventListener("click", e=>{
   const act=b.dataset.act, id=b.dataset.id;
   const list=load(); const o=list.find(x=>x.__id===id); if(!o) return;
   if(act==="edit"){ writeForm(o); window.scrollTo({top:0,behavior:"smooth"}); }
-  if(act==="print"){ renderPrint(o); window.print(); }
+  if(act==="print"){ renderPrint(o); doPrintWithLog(o); }
   if(act==="preview"){ openPreview(o); }
   if(act==="copy"){ const c=JSON.parse(JSON.stringify(o)); delete c.__id; delete c.__created; writeForm(c); toast("複製しました（保存で新規登録）"); window.scrollTo({top:0,behavior:"smooth"}); }
   if(act==="del"){ if(confirm("この依頼書を削除しますか？")){ saveAll(list.filter(x=>x.__id!==id)); renderHist(); toast("削除しました"); } }
